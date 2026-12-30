@@ -235,6 +235,8 @@ input,textarea,select{border:1px solid #3a3a3e}
     <button data-f="20">20 萬內</button>
     <button data-f="30">20–30 萬</button>
     <button data-f="99">30 萬以上</button>
+    <button data-f="sedan">轎車</button>
+    <button data-f="hatch">五門車</button>
     <button data-f="suv">休旅</button>
     <button data-f="cert">可認證</button>
   </div>
@@ -333,7 +335,7 @@ input,textarea,select{border:1px solid #3a3a3e}
 
 <script>
 const CARS=[
-{id:"tiida",name:"2014 Nissan TIIDA 1.6",color:"紅色",price:8.8,km:"28 萬公里",cert:1,type:"sedan",monthly:"1,600–1,830",n:7},
+{id:"tiida",name:"2014 Nissan TIIDA 1.6",color:"紅色",price:8.8,km:"28 萬公里",cert:1,type:"hatch",monthly:"1,600–1,830",n:7},
 {id:"zinger",name:"2015 Mitsubishi Zinger 2.4 雅緻型",color:"鐵灰",price:11.8,km:"21 萬公里",cert:1,type:"suv",monthly:"2,150–2,450",n:7},
 {id:"wish",name:"2015 Toyota Wish 經典版",color:"黑色",price:15.8,km:"里程如實告知",cert:1,type:"suv",monthly:"2,870–3,280",n:7,tags:["營業車"]},
 {id:"altis2014",name:"2014 Toyota Altis 1.8 經典版",color:"灰色",price:15.8,km:"34 萬公里",cert:0,type:"sedan",monthly:"2,870–3,280",n:7},
@@ -343,7 +345,7 @@ const CARS=[
 {id:"outlander",name:"2016 Mitsubishi Outlander 2.4 雅緻型",color:"鐵灰",price:18.8,km:"24 萬公里",cert:1,type:"suv",monthly:"3,420–3,900",n:7},
 {id:"rav4-2014",name:"2014 Toyota RAV4 2.0E Hi",color:"黑色",price:20.8,km:"23 萬公里",cert:1,type:"suv",monthly:"3,780–4,320",n:7},
 {id:"crv",name:"2013 Honda CR-V 2.4 VTi-S 前驅",color:"白色",price:22.8,km:"19 萬公里",cert:0,type:"suv",monthly:"4,150–4,730",n:7},
-{id:"focus",name:"2020 Ford Focus 1.5T 時尚版",color:"藍色",price:22.8,km:"15 萬公里",cert:1,type:"sedan",monthly:"4,150–4,730",n:7},
+{id:"focus",name:"2020 Ford Focus 1.5T 時尚版",color:"藍色",price:22.8,km:"15 萬公里",cert:1,type:"hatch",monthly:"4,150–4,730",n:7},
 {id:"camry",name:"2017 Toyota Camry 2.0 豪華版",color:"黑色",price:22.8,km:"20 萬公里",cert:0,type:"sedan",monthly:"4,150–4,730",n:7},
 {id:"elantra2019",name:"2019 Hyundai Elantra 1.6",color:"黑白",price:23.8,km:"13 萬公里",cert:1,type:"sedan",monthly:"4,330–4,940",n:7},
 {id:"vios",name:"2020 Toyota Vios 1.5",color:"銀色",price:23.8,km:"7 萬公里",cert:0,type:"sedan",monthly:"4,330–4,940",n:7},
@@ -365,8 +367,8 @@ function render(f){
  curFilter=f;
  const q=(document.getElementById('q')?.value||'').trim().toLowerCase();
  const sort=document.getElementById('sort')?.value||'';
- let list=CARS.filter(c=>f==='all'?1:f==='20'?c.price<=20:f==='30'?c.price>20&&c.price<=30:f==='99'?c.price>30:f==='suv'?c.type==='suv':c.cert);
- if(q)list=list.filter(c=>(c.name+' '+c.color+' '+(c.type==='suv'?'休旅 suv':'轎車')).toLowerCase().includes(q));
+ let list=CARS.filter(c=>f==='all'?1:f==='20'?c.price<=20:f==='30'?c.price>20&&c.price<=30:f==='99'?c.price>30:f==='suv'?c.type==='suv':f==='sedan'?c.type==='sedan':f==='hatch'?c.type==='hatch':c.cert);
+ if(q)list=list.filter(c=>(c.name+' '+c.color+' '+(c.type==='suv'?'休旅 suv':c.type==='hatch'?'五門車 掀背':'轎車')).toLowerCase().includes(q));
  if(sort==='asc')list=[...list].sort((a,b)=>a.price-b.price);
  if(sort==='desc')list=[...list].sort((a,b)=>b.price-a.price);
  grid.innerHTML=list.length?list.map(c=>`<div class="car" onclick="openCar('${c.id}')">
