@@ -105,6 +105,35 @@ footer .logo{color:var(--txt)}
 .mapwrap{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:18px}
 .mapwrap iframe{width:100%;height:320px;border:0;display:block}
 .hours{display:inline-block;background:var(--card);border:1px solid var(--org);color:var(--org2);border-radius:999px;padding:6px 16px;font-weight:800;margin:6px 0}
+
+.quizbtn{background:linear-gradient(135deg,var(--org),#ff9500);color:#111;font-weight:900;padding:14px 26px;border-radius:999px;border:none;font-size:17px;cursor:pointer;box-shadow:0 6px 24px rgba(255,122,0,.45)}
+.quizbanner{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#1d150c,#141416);border:1px solid var(--org);border-radius:16px;padding:18px 20px;margin-bottom:20px}
+.quizbanner b{font-size:18px}.quizbanner span{color:var(--mut);display:block;font-size:14px}
+#quiz{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.85);display:none;align-items:flex-end;justify-content:center}
+#quiz.open{display:flex}
+.qsheet{background:#131315;width:100%;max-width:640px;max-height:94vh;overflow-y:auto;overflow-x:hidden;border-radius:20px 20px 0 0;padding:20px;box-sizing:border-box}
+@media(min-width:700px){#quiz{align-items:center}.qsheet{border-radius:20px}}
+.qbar{height:8px;background:#26262a;border-radius:99px;overflow:hidden;margin:14px 0 6px}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,var(--org),var(--org2));border-radius:99px;transition:width .35s}
+.qstep{color:var(--org2);font-weight:800;letter-spacing:2px;font-size:13px}
+.qtitle{font-size:24px;font-weight:900;margin:6px 0 18px}
+.qopts{display:grid;gap:10px}
+.qopts button{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:17px;font-weight:700;text-align:left;cursor:pointer}
+.qopts button:hover{border-color:var(--org)}
+.qopts button.on{background:var(--org);color:#111;border-color:var(--org)}
+.qnav{display:flex;gap:10px;margin-top:18px}
+.qnav button{flex:1;padding:13px;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer}
+.qback{background:transparent;color:var(--mut);border:1px solid #444}
+.qnext{background:var(--org);color:#111;border:none}
+.qnext:disabled{opacity:.4}
+.rec{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px;cursor:pointer;align-items:center}
+.rec:hover{border-color:var(--org)}
+.rec img{width:118px;height:88px;object-fit:cover;border-radius:10px;flex:0 0 auto}
+.rec h4{font-size:16px;margin-bottom:2px}
+.rec .meta{color:var(--mut);font-size:13px}
+.rec .price{font-size:20px;margin-top:2px}
+.rank{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--org);color:#111;font-weight:900;display:flex;align-items:center;justify-content:center}
+.demand{background:#0f0f10;border:1px dashed var(--org);border-radius:14px;padding:16px;white-space:pre-wrap;color:#ddd;font-size:15px;margin:14px 0}
 </style>
 </head>
 <body>
@@ -120,7 +149,8 @@ footer .logo{color:var(--txt)}
     <div class="sub">你 的 汽 車 顧 問</div>
     <p>買車很簡單，找對的業務車況透明。實車實價、車況如實告知，車在彰化歡迎看車試乘。中古車買賣、修車、高價收購二手車。</p>
     <div class="cta">
-      <a class="btn" href="#cars">看在庫車輛</a>
+      <button class="quizbtn" onclick="openQuiz()">🎯 幫我找適合的車</button>
+      <a class="btn ghost" href="#cars">看在庫車輛</a>
       <a class="btn ghost" href="#sell">高價收購估價</a>
     </div>
   </div>
@@ -157,6 +187,7 @@ footer .logo{color:var(--txt)}
 <section id="cars">
   <h2>在庫<b>車輛</b></h2>
   <p class="lead">實車實價，點開看照片與月繳款。可認證的標可認證，營業車如實標註，里程不可考的講清楚、不亂報數字。</p>
+  <div class="quizbanner"><div><b>🎯 不知道選哪台？</b><span>回答 5 個問題，老高幫你從在庫車裡挑最適合的。</span></div><button class="quizbtn" onclick="openQuiz()">幫我找適合的車</button></div>
   <div class="searchbar">
     <input id="q" type="search" placeholder="搜尋車名（例：Altis、休旅、RAV4）" oninput="applyView()">
     <select id="sort" onchange="applyView()">
@@ -258,6 +289,14 @@ footer .logo{color:var(--txt)}
   </div>
 </div>
 
+
+<div id="quiz" onclick="if(event.target===this)closeQuiz()">
+  <div class="qsheet">
+    <button class="close" onclick="closeQuiz()">✕</button>
+    <div id="quizIn"></div>
+  </div>
+</div>
+
 <script>
 const CARS=[
 {id:"tiida",name:"2014 Nissan TIIDA 1.6",color:"紅色",price:8.8,km:"28 萬公里",cert:1,type:"sedan",monthly:"1,743–1,827",n:7},
@@ -356,6 +395,89 @@ function sendSell(){
  alert('訊息已複製好，按確定後會開啟 LINE，貼上傳給老高，再附上車輛照片就可以估價了。');
  window.open('https://line.me/ti/p/~n901650','_blank');
 }
+
+// 幫我找適合的車問答
+const QUIZ=[
+ {k:'budget',t:'你的預算大概多少？',opts:['15 萬內','15–25 萬','25–40 萬','40 萬以上','還沒想好']},
+ {k:'use',t:'主要用途是什麼？',opts:['上下班代步','載家人小孩','跑業務載貨','假日出遊','新手第一台']},
+ {k:'body',t:'車型偏好？',opts:['小車好停','轎車舒適','休旅空間大','都可以']},
+ {k:'care',t:'你在意什麼？（可複選）',multi:1,opts:['省油好養','里程低','可認證','月繳低','空間大']},
+ {k:'pay',t:'付款方式？',opts:['全額付清','貸款月繳','有舊車想換車']}
+];
+let qStep=0,qAns={};
+function openQuiz(){qStep=0;qAns={};document.getElementById('quiz').classList.add('open');renderQ()}
+function closeQuiz(){document.getElementById('quiz').classList.remove('open')}
+function kmNum(c){const m=c.km.match(/(\d+)\s*萬/);return m?+m[1]:null}
+function renderQ(){
+ const q=QUIZ[qStep],sel=qAns[q.k]||(q.multi?[]:null);
+ const opts=q.opts.map(o=>{
+  const on=q.multi?sel.includes(o):sel===o;
+  return `<button class="${on?'on':''}" onclick="pickQ('${o}')">${o}</button>`}).join('');
+ document.getElementById('quizIn').innerHTML=`
+  <div class="qstep">STEP ${qStep+1} / ${QUIZ.length}</div>
+  <div class="qbar"><i style="width:${(qStep+1)/QUIZ.length*100}%"></i></div>
+  <div class="qtitle">${q.t}</div>
+  <div class="qopts">${opts}</div>
+  <div class="qnav">
+   ${qStep>0?'<button class="qback" onclick="qStep--;renderQ()">← 上一題</button>':''}
+   ${q.multi?`<button class="qnext" ${sel.length?'':'disabled'} onclick="nextQ()">下一步 →</button>`:''}
+  </div>`;
+}
+function pickQ(o){const q=QUIZ[qStep];
+ if(q.multi){let a=qAns[q.k]||[];a=a.includes(o)?a.filter(x=>x!==o):[...a,o];qAns[q.k]=a;renderQ()}
+ else{qAns[q.k]=o;nextQ()}}
+function nextQ(){if(qStep<QUIZ.length-1){qStep++;renderQ()}else renderResult()}
+function scoreCar(c){
+ let sc=0;const km=kmNum(c);
+ const small=['tiida','vios','focus'].includes(c.id);
+ if(qAns.body==='小車好停')sc+=small?40:c.type==='sedan'?10:-20;
+ if(qAns.body==='轎車舒適')sc+=c.type==='sedan'?40:0;
+ if(qAns.body==='休旅空間大')sc+=c.type==='suv'?40:-35;
+ const use=qAns.use;
+ if(use==='上下班代步')sc+=(small?30:c.type==='sedan'?20:0)+(c.price<=25?15:0);
+ if(use==='載家人小孩')sc+=(c.type==='suv'?35:-10)+(['wish','camry','rav4','xtrail','crv','tiguan'].includes(c.id)?20:0);
+ if(use==='跑業務載貨')sc+=(['zinger','wish','outlander','xtrail'].includes(c.id)?45:c.type==='suv'?20:-10);
+ if(use==='假日出遊')sc+=(c.type==='suv'?35:0)+(['wrx','tiguan','rav4','focus'].includes(c.id)?20:0);
+ if(use==='新手第一台')sc+=(c.price<=20?30:c.price<=25?15:0)+(small?25:0)+(c.cert?10:0);
+ (qAns.care||[]).forEach(x=>{
+  if(x==='省油好養')sc+=(/Toyota|Nissan|Honda/.test(c.name)?20:0)+(small?15:0);
+  if(x==='里程低')sc+=km===null?-5:km<=12?30:km<=15?20:km<=20?8:-5;
+  if(x==='可認證')sc+=c.cert?35:-15;
+  if(x==='月繳低')sc+=c.price<=15?30:c.price<=20?20:c.price<=25?10:0;
+  if(x==='空間大')sc+=(c.type==='suv'?30:0)+(['zinger','wish'].includes(c.id)?15:0);
+ });
+ if(qAns.pay==='貸款月繳')sc+=c.price<=25?8:0;
+ return sc;
+}
+function renderResult(){
+ const ranges={'15 萬內':[0,15],'15–25 萬':[15,25],'25–40 萬':[25,40],'40 萬以上':[40,999]};
+ const r=ranges[qAns.budget];
+ let pool=r?CARS.filter(c=>c.price>r[0]&&c.price<=r[1]||(qAns.budget==='15 萬內'&&c.price<=15)):CARS.slice();
+ let exact=pool.length>0;
+ if(!exact)pool=CARS.slice();
+ const recs=pool.map(c=>({c,sc:scoreCar(c)})).sort((a,b)=>b.sc-a.sc||a.c.price-b.c.price).slice(0,3).map(x=>x.c);
+ window._recs=recs;
+ const card=`老高您好，我在官網做了「幫我找適合的車」：\n預算：${qAns.budget}\n用途：${qAns.use}\n車型偏好：${qAns.body}\n在意：${(qAns.care||[]).join('、')}\n付款方式：${qAns.pay}\n系統推薦：${recs.map(c=>c.name+' '+c.price+' 萬').join('／')}\n想請您幫我看看哪台最適合，謝謝！`;
+ window._demand=card;
+ const list=recs.map((c,i)=>`<div class="rec" onclick="closeQuiz();openCar('${c.id}')">
+   <div class="rank">${i+1}</div><img src="images/${c.id}/1.jpg" alt="${c.name}">
+   <div><h4>${c.name}（${c.color}）</h4><div class="meta">${c.km}｜${c.cert?'可認證':'車況如實告知'}${(c.tags||[]).length?'｜'+c.tags.join('、'):''}</div>
+   <div class="price">${c.price} 萬 <small>月繳款約 ${c.monthly} 元（實際以貸款公司核准為準）</small></div></div></div>`).join('');
+ document.getElementById('quizIn').innerHTML=`
+  <div class="qstep">完成 🎉</div>
+  <div class="qbar"><i style="width:100%"></i></div>
+  <div class="qtitle">${exact?'這幾台最適合你':'預算內暫時沒有對版車，先看最接近的'}</div>
+  ${list}
+  <p style="color:var(--mut);font-size:14px">點車輛看完整照片。${exact?'':'沒有喜歡的也沒關係，加 LINE 告訴老高，幫你代客尋車。'}我們不做私分；全額貸、超額貸、買車找錢、車換車都可以談。</p>
+  <h3 style="margin-top:18px">📋 你的需求卡</h3>
+  <div class="demand">${card}</div>
+  <a class="btn" style="display:block;text-align:center;background:#06c755;color:#fff" target="_blank" rel="noopener" href="https://line.me/R/msg/text/?${encodeURIComponent(card)}">加 LINE 傳給老高（n901650）</a>
+  <button class="btn ghost" style="display:block;width:100%;text-align:center;margin-top:10px;cursor:pointer" onclick="copyDemand()">複製需求卡</button>
+  <div class="qnav"><button class="qback" onclick="qStep=QUIZ.length-1;renderQ()">← 上一題</button>
+  <button class="qback" onclick="openQuiz()">重新測一次</button></div>`;
+}
+async function copyDemand(){try{await navigator.clipboard.writeText(window._demand);alert('需求卡已複製，貼到 LINE 傳給老高（n901650）就可以了。')}catch(e){prompt('複製需求卡：',window._demand)}}
+
 </script>
 </body>
 </html>
