@@ -155,6 +155,19 @@ a[href*="line.me"],.social a.line,.fixedbar .line{border:1px solid rgba(6,199,85
 details{border:1px solid #3a3a3e}
 .thumbs img.on{border:1px solid rgba(255,122,26,.7)}
 input,textarea,select{border:1px solid #3a3a3e}
+
+/* 捲動浮現動畫 */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease;will-change:opacity,transform}
+.rv.in{opacity:1;transform:none}
+@keyframes heroUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.hero-in h1{animation:heroUp .7s ease both}
+.hero-in .sub{animation:heroUp .7s .12s ease both}
+.hero-in p{animation:heroUp .7s .24s ease both}
+.hero-in .cta{animation:heroUp .7s .36s ease both}
+@media (prefers-reduced-motion:reduce){
+ .rv{opacity:1!important;transform:none!important;transition:none!important}
+ .hero-in h1,.hero-in .sub,.hero-in p,.hero-in .cta{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -509,6 +522,35 @@ function renderResult(){
 }
 async function copyDemand(){try{await navigator.clipboard.writeText(window._demand);alert('需求卡已複製，貼到 LINE 傳給老高（n901650）就可以了。')}catch(e){prompt('複製需求卡：',window._demand)}}
 
+</script>
+
+<script>
+// 捲動浮現：進入畫面由下方上滑淡入
+(function(){
+ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduce||!('IntersectionObserver' in window))return;
+ var io=new IntersectionObserver(function(es){
+  es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}});
+ },{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+ function watch(el,i){
+  if(el.classList.contains('rv'))return;
+  el.classList.add('rv');
+  if(i!=null)el.style.transitionDelay=Math.min(i%6,5)*70+'ms';
+  io.observe(el);
+  // 保險：3秒後強制顯示，避免任何情況卡住看不到
+  setTimeout(function(){el.classList.add('in')},3000);
+ }
+ function scan(){
+  document.querySelectorAll('section h2, section .lead, .quizbanner, .searchbar, .filters, #about-laogao .profile, #about-laogao .photo, .promise, .box, details, .mapwrap, .hours').forEach(function(el){watch(el)});
+  document.querySelectorAll('#grid .car').forEach(function(el,i){watch(el,i)});
+ }
+ scan();
+ // 車卡篩選/搜尋/排序重繪後，新卡自動浮現
+ var grid=document.getElementById('grid');
+ if(grid&&'MutationObserver' in window){
+  new MutationObserver(function(){document.querySelectorAll('#grid .car').forEach(function(el,i){watch(el,i)})}).observe(grid,{childList:true});
+ }
+})();
 </script>
 </body>
 </html>
