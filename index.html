@@ -83,7 +83,7 @@ footer .logo{color:var(--txt)}
 .profile{display:grid;grid-template-columns:1fr;gap:22px;align-items:center}
 @media(min-width:760px){.profile{grid-template-columns:1.05fr .95fr}}
 .profile .photo{border-radius:18px;overflow:hidden;border:1px solid var(--line);position:relative}
-.profile .photo img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.profile .photo img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;display:block}
 .profile .photo .cap{position:absolute;left:0;right:0;bottom:0;padding:34px 18px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-weight:800;letter-spacing:2px}
 .promise{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
 .promise div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
