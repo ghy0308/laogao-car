@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ghy0308.github.io/laogao-car/sitemap.xml
