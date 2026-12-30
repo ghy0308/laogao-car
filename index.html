@@ -58,9 +58,17 @@ footer .logo{color:var(--txt)}
 .fixedbar .tel{background:var(--org);color:#111}
 .modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.78);display:none;align-items:flex-end;justify-content:center}
 .modal.open{display:flex}
-.sheet{background:#131315;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px}
+.sheet{background:#131315;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;overflow-x:hidden;box-sizing:border-box;border-radius:20px 20px 0 0;padding:18px}
 .sheet img.main{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
-.thumbs{display:flex;gap:8px;margin:10px 0}
+.carousel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.carousel::-webkit-scrollbar{display:none}
+.carousel img{flex:0 0 100%;width:100%;aspect-ratio:4/3;object-fit:cover;scroll-snap-align:start}
+.dots{display:flex;gap:6px;justify-content:center;margin:8px 0 2px}
+.dots span{width:7px;height:7px;border-radius:50%;background:#444}
+.dots span.on{background:var(--org)}
+.thumbs{display:flex;gap:8px;margin:10px 0;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.thumbs::-webkit-scrollbar{display:none}
+.thumbs img{flex:0 0 auto}
 .thumbs img{width:72px;height:54px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent}
 .thumbs img.on{border-color:var(--org)}
 .close{float:right;background:none;border:none;color:var(--txt);font-size:26px;cursor:pointer}
@@ -198,10 +206,13 @@ document.getElementById('filters').addEventListener('click',e=>{
 });
 function openCar(id){
  const c=CARS.find(x=>x.id===id);
- const thumbs=Array.from({length:c.n},(_,i)=>`<img src="images/${c.id}/${i+1}.jpg" class="${i===0?'on':''}" onclick="swap(this,'images/${c.id}/${i+1}.jpg')">`).join('');
+ const slides=Array.from({length:c.n},(_,i)=>`<img src="images/${c.id}/${i+1}.jpg" alt="${c.name}">`).join('');
+ const dots=Array.from({length:c.n},(_,i)=>`<span class="${i===0?'on':''}"></span>`).join('');
+ const thumbs=Array.from({length:c.n},(_,i)=>`<img src="images/${c.id}/${i+1}.jpg" class="${i===0?'on':''}" onclick="goSlide(${i})">`).join('');
  document.getElementById('sheetIn').innerHTML=`
-  <img class="main" id="mainImg" src="images/${c.id}/1.jpg" alt="${c.name}">
-  <div class="thumbs">${thumbs}</div>
+  <div class="carousel" id="carousel" onscroll="onSlide()">${slides}</div>
+  <div class="dots" id="dots">${dots}</div>
+  <div class="thumbs" id="thumbs">${thumbs}</div>
   <h3 style="font-size:22px">${c.name}（${c.color}）</h3>
   <div class="meta" style="color:var(--mut)">${c.km}｜車在彰化歡迎看車</div>${tags(c)}
   <div class="price">${c.price} 萬</div>
@@ -212,8 +223,10 @@ function openCar(id){
   <a class="btn ghost" style="display:block;text-align:center;margin-top:10px" href="tel:0955017893">打電話 0955017893</a>`;
  document.getElementById('modal').classList.add('open');
 }
-function swap(el,src){document.getElementById('mainImg').src=src;
- document.querySelectorAll('.thumbs img').forEach(i=>i.classList.remove('on'));el.classList.add('on')}
+function goSlide(i){const car=document.getElementById('carousel');car.scrollTo({left:i*car.clientWidth,behavior:'smooth'})}
+function onSlide(){const car=document.getElementById('carousel');const i=Math.round(car.scrollLeft/car.clientWidth);
+ document.querySelectorAll('#dots span').forEach((d,j)=>d.classList.toggle('on',j===i));
+ document.querySelectorAll('#thumbs img').forEach((t,j)=>{t.classList.toggle('on',j===i);if(j===i)t.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})})}
 function closeModal(){document.getElementById('modal').classList.remove('open')}
 // hero 背景每 3.5 秒隨機切換
 const heroImgs=CARS.map(c=>`images/${c.id}/1.jpg`);
