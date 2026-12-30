@@ -410,11 +410,20 @@ function loan(){const p=+lr.value;document.getElementById('loanPrice').textConte
  document.getElementById('loanOut').textContent=lo.toLocaleString()+'–'+hi.toLocaleString();}
 lr.addEventListener('input',loan);loan();
 // 收購表單導 LINE
+function openLine(msg){
+ try{navigator.clipboard.writeText(msg)}catch(e){}
+ const inApp=/Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
+ if(inApp){
+   alert('訊息已複製好！\n\n你在 IG／FB 裡面開啟，LINE 連結會被擋。請按右上角「⋯」選「在瀏覽器開啟」，或直接開啟 LINE 搜尋 ID：n901650，貼上訊息傳給老高就可以。');
+   location.href='line://ti/p/~n901650';
+   return;
+ }
+ alert('訊息已複製好，按確定後會開啟 LINE，貼上傳給老高就可以。');
+ window.open('https://line.me/ti/p/~n901650','_blank');
+}
 function sendSell(){
  const msg=`老高您好，我想賣車估價：\n車款：${document.getElementById('sCar').value||'（未填）'}\n里程：${document.getElementById('sKm').value||'（未填）'}\n地區：${document.getElementById('sArea').value||'（未填）'}\n備註：${document.getElementById('sNote').value||'無'}\n我再傳照片給您線上估價，謝謝！`;
- try{navigator.clipboard.writeText(msg)}catch(e){}
- alert('訊息已複製好，按確定後會開啟 LINE，貼上傳給老高，再附上車輛照片就可以估價了。');
- window.open('https://line.me/ti/p/~n901650','_blank');
+ openLine(msg);
 }
 
 // 幫我找適合的車問答
@@ -479,6 +488,7 @@ function renderResult(){
  const recs=pool.map(c=>({c,sc:scoreCar(c)})).sort((a,b)=>b.sc-a.sc||a.c.price-b.c.price).slice(0,3).map(x=>x.c);
  window._recs=recs;
  const card=`老高您好，我在官網做了「幫我找適合的車」：\n預算：${qAns.budget}\n用途：${qAns.use}\n車型偏好：${qAns.body}\n在意：${(qAns.care||[]).join('、')}\n付款方式：${qAns.pay}\n系統推薦：${recs.map(c=>c.name+' '+c.price+' 萬').join('／')}\n想請您幫我看看哪台最適合，謝謝！`;
+ window.__card=card;
  window._demand=card;
  const list=recs.map((c,i)=>`<div class="rec" onclick="closeQuiz();openCar('${c.id}')">
    <div class="rank">${i+1}</div><img src="images/${c.id}/1.jpg" alt="${c.name}">
@@ -492,7 +502,7 @@ function renderResult(){
   <p style="color:var(--mut);font-size:14px">點車輛看完整照片。${exact?'':'沒有喜歡的也沒關係，加 LINE 告訴老高，幫你代客尋車。'}我們不做私分；全額貸、超額貸、買車找錢、車換車都可以談。</p>
   <h3 style="margin-top:18px">📋 你的需求卡</h3>
   <div class="demand">${card}</div>
-  <a class="btn" style="display:block;text-align:center;background:#06c755;color:#fff" target="_blank" rel="noopener" href="https://line.me/R/msg/text/?${encodeURIComponent(card)}">加 LINE 傳給老高（n901650）</a>
+  <button class="btn" style="display:block;width:100%;text-align:center;background:#06c755;color:#fff;border:none;cursor:pointer" onclick="openLine(window.__card)">加 LINE 傳給老高（n901650）</button>
   <button class="btn ghost" style="display:block;width:100%;text-align:center;margin-top:10px;cursor:pointer" onclick="copyDemand()">複製需求卡</button>
   <div class="qnav"><button class="qback" onclick="qStep=QUIZ.length-1;renderQ()">← 上一題</button>
   <button class="qback" onclick="openQuiz()">重新測一次</button></div>`;
